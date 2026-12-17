@@ -22,3 +22,10 @@ Endrer du skriptet senere: Distribuer → Administrer distribusjoner → Rediger
 Feil eller spam: slett raden i regnearket. Siden henter nye data automatisk.
 
 Regnearket må være delt som «Alle med lenken kan se». Bytt regneark i `config.js`.
+
+## Samme utseende som ENERGY LAB (fra des. 2026)
+Forsiden, `badges.js`, `parse.js` og `qr.js` er kopiert fra den åpne ENERGY LAB-siden (repoet `energidrikk-smaking`).
+`config.js` slår på panelmodus (`PRIVATE: true`): ingen likes eller deling, og merket «Panelet».
+Arket her har fortsatt én rad per drikk; `parse.js` gjør det om til samme format som den åpne siden.
+`legg-inn.html` er panelets egen og bruker `legacy-parse.js`.
+Oppdatere etter endringer på ENERGY LAB:  `sh tools/sync-fra-energy-lab.sh ../energidrikk-smaking`

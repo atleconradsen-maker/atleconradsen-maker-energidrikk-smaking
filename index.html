@@ -3,628 +3,691 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Energidrikk-testen</title>
+<title>ENERGY LAB – Panelet</title>
+<meta name="description" content="Energidrikktest: smak og smak vs. pris, 1–10. Legg inn din egen test, se topplista og kåringene.">
+<meta property="og:title" content="ENERGY LAB">
+<meta property="og:image" content="logo.jpg">
+<link rel="icon" href="logo.jpg">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#07122b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="EL Panelet">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg:#07122b; --panel:#0e1c3d; --panel2:#142650; --line:#223766;
-    --text:#f4f6fb; --muted:#9fb0d0; --acid:#e2c98f; --acid-ink:#1a1408;
-    --hot:#ff5a6e; --cool:#4aa3ff;
-    --r:16px;
-  }
-  *{box-sizing:border-box}
-  html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-  button,input,select,textarea{font:inherit;color:inherit}
-  .wrap{max-width:1040px;margin:0 auto;padding:20px 16px 80px}
+/* VOICE: kåringsshow mellom kompiser – stolt, litt høylytt, men ryddig
+   IDEA: et premieutdelingsark / resultattavle for ukens boks
+   PICTURE: stort bilde av boksen + gigantisk totalscore, som Kebabtesten
+   COLOUR and TYPE: logoens nattblå, gull og isblå; Anton + Inter
+   LAYOUT: Kebabtesten-malen – hero, kåringer, toppliste + dommerpanel, alle drikker */
+:root{color-scheme:dark;
+  --bg:#07122b;--panel:#0e1c3d;--panel2:#142650;--line:#223766;--line2:#1a2c55;
+  --ink:#f4f6fb;--muted:#9fb0d0;--gold:#e2c98f;--gold2:#f1dcaa;--ice:#4aa3ff;--ink-on-gold:#1a1408;
+  --good:#8fe08a;--bad:#ff8a7a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px;scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;
+  background:radial-gradient(1100px 520px at 50% -220px,#17336f 0%,transparent 70%),var(--bg)}
+a{color:var(--gold)}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1200px;margin:0 auto;padding:24px clamp(16px,3vw,32px) 72px;display:flex;flex-direction:column;gap:44px}
+.h{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.3px;text-transform:uppercase;margin:0;line-height:1.05}
+.lbl{font-size:12px;font-weight:800;letter-spacing:1.3px;color:var(--muted);text-transform:uppercase}
+/* bunnmeny */
+.toplink{color:var(--ink);font-weight:700;font-size:15px;text-decoration:none;padding:10px 6px}
+.qbtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-family:Anton,sans-serif;font-size:20px;cursor:pointer}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+nav.bnav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#060d20;border-top:1px solid var(--line);padding:0 0 env(safe-area-inset-bottom);border-radius:0;gap:0}
+nav.bnav .in{max-width:720px;width:100%;margin:0 auto;height:72px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:start;padding-top:8px}
+nav.bnav a{text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--muted);padding:4px 0;min-height:48px;border-radius:0;background:none}
+nav.bnav a.on{color:var(--gold);background:none}
+nav.bnav a.plus{justify-self:center;margin-top:-26px;width:62px;height:62px;border-radius:50%;background:var(--gold);color:var(--ink-on-gold);display:grid;place-items:center;box-shadow:0 0 0 5px var(--bg);padding:0;min-height:0}
+nav.bnav a.plus:active{transform:scale(.95)}
+.hidden{display:none!important}
+.priv .sec-h .me,.priv .like,.priv .lk>svg,.priv .lk>span:not(.more),.priv [data-share-site],.priv .ptag-hide{display:none!important}
+.ptag{display:inline-block;margin-left:6px;vertical-align:middle;font-family:Inter,sans-serif;font-size:9px;font-weight:800;letter-spacing:1px;color:#1a1408;background:var(--gold);border-radius:6px;padding:3px 5px;font-style:normal;line-height:1.2;position:relative;top:-2px}
 
-  /* Header */
-  header{display:flex;align-items:center;gap:16px;padding:8px 0 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-  .logo-box{width:112px;height:112px;border-radius:50%;overflow:hidden;flex:0 0 auto;box-shadow:0 0 0 3px var(--acid),0 10px 30px rgba(0,0,0,.5);background:#fff}
-  .logo-box img{width:100%;height:100%;object-fit:cover;display:block}
-  @media (max-width:520px){.logo-box{width:84px;height:84px}}
-  body{background:radial-gradient(1200px 500px at 50% -200px,#16306b 0%,var(--bg) 60%) fixed,var(--bg)}
-  .brand{flex:1;min-width:200px}
-  .brand h1{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.5px;font-size:clamp(30px,6vw,46px);line-height:1;margin:0;text-transform:uppercase}
-  .brand h1 span{color:var(--acid)}
-  .brand p{margin:6px 0 0;color:var(--muted);font-size:14px}
-  .hdr-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-  .btn{border:0;border-radius:999px;padding:11px 18px;font-weight:700;cursor:pointer;background:var(--panel2);border:1px solid var(--line);transition:transform .1s, background .15s}
-  .btn:hover{background:#252933}
-  .btn:active{transform:scale(.97)}
-  .btn.primary{background:var(--acid);color:var(--acid-ink);border-color:var(--acid)}
-  .btn.primary:hover{background:#d6ff4d}
-  .btn.small{padding:7px 12px;font-size:13px}
-  .btn.danger{color:var(--hot)}
-  .btn.danger.armed{background:var(--hot);color:#fff;border-color:var(--hot)}
-  .hidden{display:none!important}
+/* header */
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding:12px 0;margin:-12px 0 -20px;background:linear-gradient(var(--bg) 70%,transparent);backdrop-filter:blur(6px)}
+.brand{display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit}
+.brand img{width:64px;height:64px;border-radius:50%;box-shadow:0 0 0 3px var(--gold),0 8px 24px rgba(0,0,0,.5);background:#fff}
+.brand .h{font-size:32px}.brand .h span{color:var(--gold)}
+.brand small{display:block;color:var(--muted);font-size:14px;margin-top:3px}
+nav a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
-  .status{margin:16px 0 0;padding:12px 14px;border-radius:12px;background:var(--panel);color:var(--muted);font-size:14px;border:1px solid var(--line)}
+.notice{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;color:var(--muted);display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.notice b{color:var(--ink)}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:11px 18px;font-weight:700;min-height:44px}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--ink-on-gold)}
 
-  /* Tabs */
-  nav.tabs{display:flex;gap:6px;margin:22px 0 18px;background:var(--panel);padding:5px;border-radius:999px;width:max-content;max-width:100%;overflow-x:auto;border:1px solid var(--line)}
-  nav.tabs button{background:none;border:0;padding:9px 16px;border-radius:999px;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap}
-  nav.tabs button.on{background:var(--text);color:var(--bg)}
+/* hero */
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:28px;align-items:stretch}
+.shot{position:relative;border-radius:24px;min-height:420px;overflow:hidden;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(60% 60% at 50% 45%,#1d3d82,transparent 70%),repeating-linear-gradient(135deg,#0f1f45 0 14px,#0c1a3b 14px 28px)}
+.shot img.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shot .ph{display:flex;flex-direction:column;align-items:center;gap:10px;color:#6f84b3;font-weight:600}
+.badge{position:absolute;left:18px;top:18px;background:var(--gold);color:var(--ink-on-gold);font-weight:800;font-size:12px;letter-spacing:1.1px;padding:7px 12px;border-radius:999px;text-transform:uppercase}
+.hero-info{display:flex;flex-direction:column;gap:20px;justify-content:center}
+.hero-info .h1{font-size:clamp(38px,6vw,56px);margin:8px 0 8px;text-wrap:balance}
+.meta{color:var(--muted);font-size:15px}
+.score-big{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap}
+.score-big .n{font-family:Anton,sans-serif;font-size:clamp(76px,12vw,108px);line-height:.85;color:var(--gold)}
+.score-big .split{font-size:14px;color:#cdd6ea;margin-top:6px}.score-big b{color:var(--ink)}
+.bars{display:grid;gap:12px}
+.bar-row{display:grid;grid-template-columns:120px minmax(0,1fr) 36px;gap:12px;align-items:center;font-size:14px}
+.bar-row span{color:var(--muted);font-weight:600}.bar-row b{text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:9px;border-radius:99px;background:var(--line2);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--ice);transform-origin:left;animation:grow .9s cubic-bezier(.2,.8,.2,1) both}
+.bar.g i{background:var(--gold)}
+@keyframes grow{from{transform:scaleX(0)}}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;padding:6px 11px;border-radius:99px;background:var(--panel2);color:var(--muted)}
+.chip b{color:var(--ink);font-variant-numeric:tabular-nums}
+.quote{margin:0;font-style:italic;color:#cdd6ea;font-size:16px}
+.also{margin-top:-18px}
+.also .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
 
-  h2.sec{font-family:Anton;font-weight:400;font-size:26px;text-transform:uppercase;letter-spacing:.5px;margin:26px 0 12px}
-  h2.sec small{font-family:Inter;font-size:13px;color:var(--muted);text-transform:none;letter-spacing:0;font-weight:500;margin-left:8px}
+/* awards */
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.sec-h .h{font-size:28px}
+.awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:14px}
+.award{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:6px}
+.award .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.award .t{font-size:12px;font-weight:800;letter-spacing:1.3px;color:var(--gold);text-transform:uppercase}
+.award .s{font-family:Anton,sans-serif;font-size:34px;line-height:1;color:var(--gold2)}
+.award .p{font-size:19px;font-weight:800;line-height:1.25}
+.award .sub{font-size:13px;color:var(--muted)}
+.award.none .p{color:var(--muted);font-size:15px;font-weight:600}
 
-  /* Week hero */
-  .hero{background:linear-gradient(135deg,#1b3470 0%, #0e1c3d 60%);border:1px solid #3a4f86;border-radius:22px;padding:22px}
-  .hero-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
-  .kicker{font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--acid)}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:14px;align-items:start}
+/* board + jury */
+.split2{display:flex;flex-wrap:wrap;gap:28px}
+.split2>.main{flex:999 1 560px}.split2>.side{flex:1 1 300px;display:flex;flex-direction:column;gap:12px}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:13px;font-weight:700;padding:9px 14px;min-height:40px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted)}
+.pill.on{border-color:var(--gold);color:var(--gold)}
+.board{background:#0b1834;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.br{display:grid;grid-template-columns:44px minmax(0,1fr) 64px 64px 78px 76px;gap:8px;padding:14px 18px;align-items:center;border-top:1px solid var(--line2)}
+.br.head{border-top:0;background:#11214a;font-size:11px;font-weight:800;letter-spacing:1.1px;color:var(--muted);padding-block:12px}
+.br .rk{font-family:Anton,sans-serif;font-size:22px;color:#5d72a3}
+.br .nm b{display:block;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.br .nm small{display:block;font-size:12px;color:var(--muted)}
+.br .c{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.br .c.sel{color:var(--gold)}
+.br .tot{text-align:right;font-family:Anton,sans-serif;font-size:21px;color:var(--gold2)}
+.br.head .c,.br.head .tot{font-family:Inter;font-size:11px;color:var(--muted)}
+.br .nm .mob{display:none}
+@media(max-width:640px){
+  .br{grid-template-columns:32px minmax(0,1fr) 60px;padding:13px 14px}
+  .br .c{display:none}.br .nm .mob{display:block;font-size:12px;color:var(--muted)}
+}
+.judge{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;gap:14px;align-items:center}
+.av{width:48px;height:48px;border-radius:50%;flex:none;display:grid;place-items:center;font-family:Anton,sans-serif;font-size:18px;color:#1a1408;background:linear-gradient(135deg,var(--gold2),#b8995a)}
+.judge .jn{font-weight:800}.judge .js{font-size:13px;color:var(--muted)}.judge .js b{color:var(--ink)}
+.judge>div:nth-child(2){flex:1}
+.tag{flex:none;font-size:11px;font-weight:800;letter-spacing:.7px;padding:4px 9px;border-radius:99px;margin-left:auto;white-space:nowrap}
+.tag.kind{background:#1f3322;color:var(--good)}.tag.hard{background:#3d1f1c;color:var(--bad)}
+.hdr-r{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.add{display:inline-flex;align-items:center;gap:6px;padding:11px 18px;border-radius:999px;background:var(--gold);color:var(--ink-on-gold);font-weight:800;font-size:14px;text-decoration:none;white-space:nowrap}
+.judge{width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit}
+.judge:hover{border-color:var(--gold)}
+.icons{font-size:18px;letter-spacing:2px;margin-top:3px}
+.ghost{display:block;text-align:center;padding:13px;border-radius:999px;border:1px solid var(--gold);color:var(--gold);background:transparent;font-weight:800;width:100%}
+.folk .who{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:2px}
+.pname{background:none;border:0;padding:0;color:var(--ink);font:inherit;font-size:19px;font-weight:800;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:rgba(226,201,143,.4);text-underline-offset:4px}
+.award .ic{font-size:30px;line-height:1}
+button.chip{border:0;font:inherit;font-size:13px;cursor:pointer}
+.bar-row .bm{justify-self:start}
+.prat{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px}
+.cm{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.cm .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.cm .who{background:none;border:0;padding:0;color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
+.cm .what{font-size:13px;color:var(--muted)}
+.cm p{margin:0;font-size:16px}
+.like{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:8px 14px;min-height:40px;font:inherit;font-size:14px;font-weight:700;color:var(--muted);cursor:pointer}
+.like.on{border-color:var(--gold);color:var(--gold);background:rgba(226,201,143,.1)}
+.me{font-size:13px;color:var(--muted)}.me button{background:none;border:0;color:var(--gold);font:inherit;font-weight:700;cursor:pointer;padding:4px}
+.award .bm{margin-top:4px}
+.cta{display:block;text-align:center;padding:15px;border-radius:999px;background:var(--gold);color:var(--ink-on-gold);font-weight:800;text-decoration:none;margin-top:4px}
 
-  /* Card */
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px}
-  .card-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-  .card-h h3{margin:0;font-size:18px;font-weight:800;line-height:1.2}
-  .meta{color:var(--muted);font-size:13px;margin-top:3px}
-  .total{font-family:Anton;font-size:40px;line-height:.9;text-align:right}
-  .total small{display:block;font-family:Inter;font-size:10px;font-weight:700;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-top:4px}
-  .bars{display:grid;gap:8px}
-  .bar-row{display:grid;grid-template-columns:96px 1fr 34px;align-items:center;gap:8px;font-size:13px}
-  .bar-row .lbl{color:var(--muted);font-weight:600}
-  .bar{height:10px;border-radius:99px;background:var(--panel2);overflow:hidden}
-  .bar i{display:block;height:100%;border-radius:99px}
-  .bar-row b{text-align:right;font-variant-numeric:tabular-nums}
-  .testers{display:flex;flex-wrap:wrap;gap:6px}
-  .chip{font-size:12px;background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:4px 9px;color:var(--muted)}
-  .chip b{color:var(--text)}
-  .notes{font-size:13px;color:#c9ced6;font-style:italic;margin:0}
-  .card-actions{display:flex;gap:6px;justify-content:flex-end}
+/* all */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:14px}
+.nylig{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 calc(-1*clamp(16px,3vw,32px));padding:0 clamp(16px,3vw,32px) 4px;scroll-padding:0 clamp(16px,3vw,32px)}
+.nylig::-webkit-scrollbar{display:none}
+.nt{flex:0 0 min(300px,76vw);scroll-snap-align:start;background:var(--panel);border:1px solid var(--line);border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
+.nt .im{height:180px;position:relative;background:repeating-linear-gradient(135deg,#0f1f45 0 12px,#0c1a3b 12px 24px);display:grid;place-items:center;color:#5d72a3}
+.nt .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.nt .im::after{content:"";position:absolute;inset:auto 0 0;height:60px;background:linear-gradient(transparent,rgba(5,12,30,.75));pointer-events:none}
+.nt .tag{position:absolute;left:12px;top:12px;z-index:1;background:rgba(5,12,30,.82);color:var(--ink);font-weight:800;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;padding:7px 11px;border-radius:12px;max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nt .sc{position:absolute;right:12px;top:12px;z-index:1;background:var(--gold);color:var(--ink-on-gold);font-family:Anton,sans-serif;font-size:22px;line-height:1;padding:8px 10px;border-radius:14px}
+.nt .dt{position:absolute;left:12px;bottom:10px;z-index:1;font-weight:700;font-size:13px;color:#e6ebf7}
+.nt .bd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.nt h3{margin:0;font-family:Anton,sans-serif;font-weight:400;font-size:24px;line-height:1.05;text-transform:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nt .who{font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nt .who button{background:none;border:0;padding:0;font:inherit;color:var(--muted);cursor:pointer}
+.nt .lk{display:flex;align-items:center;gap:6px;color:var(--gold);font-weight:700;font-size:14px;margin-top:auto;padding-top:4px}
+.nt .lk span{color:var(--ink)}
+.nt[data-session],.card[data-drink]{cursor:pointer;transition:transform .15s}
+.nt[data-session]:active,.card[data-drink]:active{transform:scale(.98)}
+.nt[data-session]:focus-visible,.card[data-drink]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.more{font-size:12px;font-weight:700;color:var(--gold)}
+.dt-hero{position:relative;height:220px;margin:-22px -18px 16px;border-radius:24px 24px 0 0;overflow:hidden;background:repeating-linear-gradient(135deg,#0f1f45 0 12px,#0c1a3b 12px 24px);display:grid;place-items:center;color:#5d72a3}
+.dt-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dt-hero::after{content:"";position:absolute;inset:auto 0 0;height:90px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
+.dt-top{display:flex;gap:14px;align-items:flex-start;justify-content:space-between}
+.dt-tot{font-family:Anton,sans-serif;font-size:44px;line-height:.9;color:var(--gold);text-align:right}
+.dt-tot small{display:block;font-family:Inter,sans-serif;font-size:11px;font-weight:800;letter-spacing:1px;color:var(--muted);margin-top:4px}
+.dt-r{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.dt-r .rh{display:flex;align-items:center;gap:10px}
+.dt-r .rh .nm{flex:1;min-width:0;background:none;border:0;padding:0;font:inherit;font-weight:800;font-size:16px;color:var(--ink);text-align:left;cursor:pointer}
+.dt-r .rt{font-family:Anton,sans-serif;font-size:24px;color:var(--gold)}
+.dt-r .sv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dt-r .sv div{background:var(--panel2);border-radius:12px;padding:8px 10px;font-size:12px;color:var(--muted);font-weight:700}
+.dt-r .sv b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:22px;color:var(--ink);line-height:1.1}
+.dt-r p{margin:0;font-size:15px;line-height:1.45}
+.dt-list{display:flex;flex-direction:column;gap:8px}
+.sharecard{display:flex;gap:18px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px}
+.sharecard .qr{flex:0 0 auto;width:132px;height:132px;border-radius:14px;background:#fff}
+.sharecard .btns,.shr .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.shr{margin-top:16px;padding:14px;border-radius:16px;background:var(--panel);border:1px solid var(--line);display:flex;gap:14px;align-items:center}
+.shr img{width:92px;height:92px;border-radius:12px;background:#fff;flex:0 0 auto}
+.ed-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:120;background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;padding:12px 16px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.5);max-width:90vw}
+@media(max-width:520px){.sharecard{flex-direction:column;text-align:center}.sharecard .btns{justify-content:center}}
+.seall{color:var(--gold);font-weight:700;font-size:15px;text-decoration:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.card .im{height:160px;position:relative;background:repeating-linear-gradient(135deg,#0f1f45 0 12px,#0c1a3b 12px 24px);display:grid;place-items:center;color:#5d72a3}
+.card .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card .bd{padding:16px;display:flex;flex-direction:column;gap:12px}
+.card .hd{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.card h3{margin:0;font-size:18px;line-height:1.2}
+.card .tt{font-family:Anton,sans-serif;font-size:36px;line-height:.9;color:var(--gold)}
+.card .bar-row{grid-template-columns:100px minmax(0,1fr) 30px;font-size:13px}
+.wk{margin:26px 0 12px;font-size:22px}
+select{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;color:var(--ink);min-height:44px}
+.empty{text-align:center;color:var(--muted);padding:40px 16px;border:1px dashed var(--line);border-radius:18px}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+footer{font-size:13px;color:#7489b8;border-top:1px solid var(--line);padding-top:18px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
-  /* Leaderboard */
-  .lb-ctrl{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-  .pill{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer;color:var(--muted)}
-  .pill.on{border-color:var(--acid);color:var(--acid)}
-  .lb{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
-  .lb-row{display:grid;grid-template-columns:44px 1fr 64px 64px 64px;align-items:center;gap:6px;padding:12px 14px;border-top:1px solid var(--line)}
-  .lb-row:first-child{border-top:0}
-  .lb-row.head{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);background:var(--panel2)}
-  .lb-row .rank{font-family:Anton;font-size:22px;color:var(--muted)}
-  .lb-row .rank.first{color:var(--acid)}
-  .lb-row .nm{font-weight:700;min-width:0}
-  .lb-row .nm div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .lb-row .nm small{display:block;color:var(--muted);font-weight:500;font-size:12px}
-  .lb-row .num{text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
-  .lb-row .num.sel{color:var(--acid)}
-  @media (max-width:520px){
-    .lb-row{grid-template-columns:32px 1fr 48px 48px 48px;padding:11px 10px;font-size:14px}
-    .bar-row{grid-template-columns:84px 1fr 30px}
-  }
-
-  .empty{text-align:center;color:var(--muted);padding:40px 16px;border:1px dashed var(--line);border-radius:var(--r)}
-  .empty strong{display:block;color:var(--text);font-size:18px;margin-bottom:6px}
-
-  /* Week filter */
-  .filter{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
-  select,input[type=text],input[type=number],input[type=week],textarea{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
-  select:focus,input:focus,textarea:focus{outline:2px solid var(--acid);outline-offset:0;border-color:transparent}
-  .filter select{width:auto}
-
-  /* Modal */
-  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow-y:auto;z-index:50}
-  .modal{background:var(--panel);border:1px solid var(--line);border-radius:20px;width:100%;max-width:560px;padding:20px}
-  .modal h3{font-family:Anton;font-weight:400;font-size:26px;text-transform:uppercase;margin:0 0 14px}
-  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .fgrid .full{grid-column:1/-1}
-  label.f{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
-  .scores-h{display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px}
-  .scores-h b{font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
-  .srow{display:grid;grid-template-columns:1fr 1fr 1fr 34px;gap:8px;align-items:end;margin-bottom:8px;padding:10px;background:var(--panel2);border-radius:12px}
-  .srow input,.srow select{background:var(--bg)}
-  .srow .x{background:none;border:0;color:var(--muted);font-size:20px;cursor:pointer;height:40px}
-  .srow label.f{font-size:10px}
-  @media (max-width:520px){.srow{grid-template-columns:1fr 1fr 34px}.srow .nmf{grid-column:1/-1}}
-  .modal-foot{display:flex;justify-content:space-between;gap:8px;margin-top:18px;align-items:center}
-  .err{color:var(--hot);font-size:13px;margin-top:10px}
-  .hint{font-size:12px;color:var(--muted);margin-top:4px}
-
-  .updated{font-size:12px;color:var(--muted)}
-  .card .pic{margin:-16px -16px 0;height:200px;border-radius:var(--r) var(--r) 0 0;overflow:hidden;background:radial-gradient(circle at 50% 60%,#1e3a7a,#0a1530);cursor:zoom-in;position:relative}
-  .card .pic img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
-  .card:hover .pic img{transform:scale(1.04)}
-  .pod .ph{width:64px;height:64px;border-radius:50%;object-fit:cover;margin-bottom:8px;border:2px solid var(--line);background:var(--panel2);cursor:zoom-in}
-  .pod.p1 .ph{width:84px;height:84px;border-color:var(--acid);box-shadow:0 0 24px rgba(226,201,143,.45)}
-  .award .thumb{position:absolute;right:-18px;bottom:-18px;width:96px;height:96px;border-radius:50%;object-fit:cover;opacity:.35;z-index:-1;-webkit-mask:radial-gradient(circle,#000 40%,transparent 72%);mask:radial-gradient(circle,#000 40%,transparent 72%)}
-  .lightbox{position:fixed;inset:0;z-index:60;background:rgba(3,8,20,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
-  .lightbox img{max-width:100%;max-height:82vh;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:rise .35s ease both}
-  .lightbox .cap{margin-top:12px;font-weight:800;font-size:18px}
-
-  /* ---------- Awards ---------- */
-  .awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:8px}
-  .award{position:relative;border-radius:18px;padding:18px 16px 16px;background:linear-gradient(160deg,#18306a,#0d1a3a 70%);overflow:hidden;isolation:isolate}
-  .award::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;z-index:-1;
-    background:linear-gradient(120deg,transparent 20%,var(--acid) 45%,#fff6dc 50%,var(--acid) 55%,transparent 80%) 0 0/250% 100%,linear-gradient(#2c4280,#2c4280);
-    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
-    animation:shine 4.5s linear infinite}
-  .award .ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(226,201,143,.12);color:var(--acid);margin-bottom:12px}
-  .award .ico svg{width:26px;height:26px}
-  .award .t{font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--acid)}
-  .award .who{font-size:18px;font-weight:800;margin:4px 0 2px;line-height:1.2;min-height:22px}
-  .award .sub{font-size:12px;color:var(--muted)}
-  .award .big{position:absolute;right:14px;top:12px;font-family:Anton;font-size:44px;line-height:1;color:#fff;text-shadow:0 0 24px rgba(226,201,143,.45)}
-  .award .big small{font-size:16px;color:var(--muted);text-shadow:none}
-  .award.none .who{color:var(--muted);font-weight:600;font-size:14px}
-  @keyframes shine{to{background-position:-250% 0,0 0}}
-
-  /* ---------- Podium ---------- */
-  .podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:10px;margin:8px 0 22px;padding-top:70px;position:relative}
-  .pod{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
-  .pod .nm{font-weight:800;font-size:15px;line-height:1.2;margin-bottom:2px;max-width:100%;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-  .pod .br{font-size:12px;color:var(--muted);margin-bottom:8px}
-  .pod .sc{font-family:Anton;font-size:30px;line-height:1;margin-bottom:8px}
-  .pod .block{width:100%;border-radius:14px 14px 4px 4px;display:grid;place-items:start center;padding-top:10px;font-family:Anton;font-size:40px;color:rgba(255,255,255,.9);transform-origin:bottom;
-    background:linear-gradient(180deg,#2a4790,#132755);box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
-  .pod.p1 .block{height:150px;background:linear-gradient(180deg,#f1dcaa,#b8995a);color:#2a1f05}
-  .pod.p2 .block{height:110px;background:linear-gradient(180deg,#d9e1ee,#8794ab);color:#1c2433}
-  .pod.p3 .block{height:84px;background:linear-gradient(180deg,#d7a27a,#8a5a3a);color:#2b1608}
-  .pod.p1{position:relative}
-  .pod .phs{display:flex;justify-content:center;margin-bottom:8px}
-  .pod .phs .ph{margin-bottom:0}
-  .pod.shared .phs .ph{width:52px;height:52px;margin-left:-14px;border:2px solid var(--bg)}
-  .pod.shared .phs .ph:first-child{margin-left:0}
-  .pod.shared .nm{font-size:13px;-webkit-line-clamp:1}
-  .pod.shared .br{color:var(--acid);font-weight:700}
-  .pod .crown{width:58px;height:44px;color:var(--acid);margin-bottom:4px;filter:drop-shadow(0 0 10px rgba(226,201,143,.6))}
-  .rays{position:absolute;left:50%;top:-40px;width:320px;height:320px;transform:translateX(-50%);pointer-events:none;z-index:-1;
-    background:repeating-conic-gradient(from 0deg,rgba(226,201,143,.16) 0 6deg,transparent 6deg 18deg);
-    -webkit-mask:radial-gradient(circle,#000 0 30%,transparent 68%);mask:radial-gradient(circle,#000 0 30%,transparent 68%);
-    animation:spin 30s linear infinite}
-  .podium-wrap{position:relative;isolation:isolate;overflow:hidden;padding:0 4px}
-  @keyframes spin{to{transform:translateX(-50%) rotate(360deg)}}
-
-  /* ---------- Jury ---------- */
-  .jury{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-  .judge{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;gap:14px;align-items:center}
-  .avatar{width:52px;height:52px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;font-family:Anton;font-size:20px;color:#0b1530;background:linear-gradient(135deg,#f1dcaa,#b8995a)}
-  .judge .jn{font-weight:800}
-  .judge .tag{display:inline-block;margin-top:4px;font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;padding:3px 8px;border-radius:99px;background:var(--panel2);color:var(--muted)}
-  .judge .tag.kind{background:rgba(155,225,93,.15);color:#9be15d}
-  .judge .tag.hard{background:rgba(255,90,110,.15);color:var(--hot)}
-  .judge .st{font-size:12px;color:var(--muted);margin-top:4px}
-  .judge .st b{color:var(--text)}
-
-  /* ---------- Entrance animations (only when body.anim) ---------- */
-  body.anim .award,body.anim .card,body.anim .judge,body.anim .lb-row:not(.head){animation:rise .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 70ms)}
-  body.anim .bar i{animation:grow 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 70ms + 200ms);transform-origin:left}
-  body.anim .pod .block{animation:lift .8s cubic-bezier(.2,1.2,.3,1) both}
-  body.anim .pod.p2 .block{animation-delay:.15s} body.anim .pod.p1 .block{animation-delay:.35s} body.anim .pod.p3 .block{animation-delay:0s}
-  body.anim .pod .nm,body.anim .pod .br,body.anim .pod .sc{animation:fade .5s ease both;animation-delay:.8s}
-  body.anim .pod .crown{animation:drop .7s cubic-bezier(.2,1.4,.4,1) 1.1s both}
-  .pod .crown{animation:bob 3s ease-in-out infinite}
-  @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-  @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-  @keyframes lift{from{transform:scaleY(0)}to{transform:scaleY(1)}}
-  @keyframes fade{from{opacity:0}to{opacity:1}}
-  @keyframes drop{from{opacity:0;transform:translateY(-40px) rotate(-20deg)}to{opacity:1;transform:none}}
-  @keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-5px) rotate(4deg)}}
-  @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+@media(max-width:600px){
+  header{position:static;margin:0}
+  .brand img{width:48px;height:48px}.brand .h{font-size:24px}.brand small{display:none}
+  .shot{min-height:260px}
+  .bar-row{grid-template-columns:96px minmax(0,1fr) 30px}
+  .wrap{gap:36px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="logo-box"><img src="logo.jpg" alt="Energidrikk Smaking – logo"></div>
-    <div class="brand">
-      <h1>Energidrikk <span>Smaking</span></h1>
-      <p>Test · Smak · Kåring — smak og smak vs. pris, 1–10. Ny test hver uke.</p>
+    <a class="brand" href="#siste">
+      <img src="logo.jpg" alt="ENERGY LAB-logo">
+      <div><div class="h">ENERGY <span>LAB</span></div><small>Smak og smak vs. pris får hver sin score fra 1 til 10</small></div>
+    </a>
+    <div class="hdr-r">
+      <a class="toplink" href="om.html">Om</a>
+      <button type="button" class="qbtn" data-welcome aria-label="Slik funker det">?</button>
     </div>
-    <div class="hdr-actions"><a class="btn primary" href="legg-inn.html" style="text-decoration:none">📸 Legg inn test</a><span class="updated" id="updated"></span></div>
   </header>
 
-  <div class="status" id="status">Laster tester …</div>
+  <div class="notice hidden" id="notice"></div>
 
-  <nav class="tabs" id="tabs">
-    <button data-view="week" class="on">Ukens test</button>
-    <button data-view="board">Toppliste</button>
-    <button data-view="all">Alle tester</button>
-  </nav>
+  <section id="siste"></section>
+  <section id="del"></section>
+  <section id="prat"></section>
+  <section id="kaaringer"></section>
+  <section id="folk"></section>
+  <section id="toppliste" class="split2"></section>
+  <section id="alle"></section>
 
-  <section id="view-week"></section>
-  <section id="view-board" class="hidden"></section>
-  <section id="view-all" class="hidden"></section>
+  <footer>
+    <span>Totalscoren er snittet av smak og smak vs. pris. Alle kan legge inn en test, og hver vurdering teller likt.</span>
+    <span><span id="updated"></span> <button type="button" data-welcome style="background:none;border:0;color:var(--gold);font:inherit;font-weight:700;cursor:pointer;padding:4px 0">Slik funker det</button> · <button type="button" data-a2hs style="background:none;border:0;color:var(--gold);font:inherit;font-weight:700;cursor:pointer;padding:4px 0">Lagre som app</button> · <a href="om.html" style="font-weight:700">Om siden</a></span>
+  </footer>
 </div>
 
-<div class="lightbox hidden" id="lightbox"><img alt=""><div class="cap"></div></div>
-
-<script src="config.js?v=202611260736"></script>
-<script src="parse.js?v=202611251229"></script>
+<nav class="bnav" aria-label="Hovedmeny"><div class="in">
+  <a href="#siste" data-s="siste" class="on"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Hjem</a>
+  <a href="#toppliste" data-s="toppliste"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>Toppliste</a>
+  <a href="legg-inn.html" class="plus" aria-label="Legg inn test"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a>
+  <a href="#alle" data-s="alle"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l1 2v14l-1 2H8l-1-2V5z"/><path d="M13 9l-2.5 3.5h3L11 16"/></svg>Drikker</a>
+  <a href="#" data-badges><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 13.5L7 22l5-3 5 3-1.5-8.5"/></svg>Badges</a>
+</div></nav>
+<script src="config.js?v=2026-12-17a"></script>
+<script src="qr.js?v=2026-12-17a"></script>
+<script src="parse.js?v=2026-12-17a"></script>
+<script src="badges.js?v=2026-12-17a"></script>
 <script>
-(() => {
-  // ---------- helpers ----------
-  const $ = s => document.querySelector(s);
-  const el = (tag, attrs = {}, ...kids) => {
-    const n = document.createElement(tag);
-    for (const [k, v] of Object.entries(attrs)) {
-      if (k === 'class') n.className = v;
-      else if (k === 'text') n.textContent = v;
-      else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
-      else if (v !== undefined && v !== null && v !== false) n.setAttribute(k, v);
-    }
-    for (const c of kids.flat()) if (c != null) n.append(c);
-    return n;
-  };
-  const num = v => (typeof v === 'number' && isFinite(v)) ? v : null;
-  const clampScore = v => { const n = Number(v); return isFinite(n) ? Math.min(10, Math.max(1, Math.round(n))) : null; };
-  const avg = arr => { const a = arr.filter(x => x != null); return a.length ? a.reduce((s, x) => s + x, 0) / a.length : null; };
-  const fmt = v => v == null ? '–' : (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
-  const kr = v => v == null ? null : (Math.round(v * 100) / 100).toLocaleString('nb-NO', {minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2}) + ' kr';
-  const color = v => {
-    if (v == null) return '#444';
-    if (v >= 8) return 'var(--acid)';
-    if (v >= 6.5) return '#9be15d';
-    if (v >= 5) return '#ffd23f';
-    if (v >= 3.5) return '#ff9a3c';
-    return 'var(--hot)';
-  };
-  function isoWeek(d = new Date()) {
-    const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-    const day = t.getUTCDay() || 7;
-    t.setUTCDate(t.getUTCDate() + 4 - day);
-    const y = t.getUTCFullYear();
-    const w = Math.ceil(((t - Date.UTC(y, 0, 1)) / 86400000 + 1) / 7);
-    return `${y}-W${String(w).padStart(2, '0')}`;
+{
+const $ = s => document.querySelector(s);
+// Samme kode brukes av den åpne siden og panelsiden (PRIVATE i config.js): panelsiden har ikke likes og deling
+const CFG = window.EDConfig || {}, PRIV = !!CFG.PRIVATE;
+if (PRIV) document.documentElement.classList.add('priv');
+if (PRIV) { const h = document.querySelector('.brand .h'); if (h) h.insertAdjacentHTML('beforeend', '<em class="ptag">PANELET</em>'); }
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TESTERS = ['Itrat Zishan', 'Tobias Frost', 'Atle Conradsen', 'Truls Blingø'];
+const quote = t => t.notes.length ? `«${esc(t.notes[0].text)}»${t.notes[0].name ? ' – ' + esc(t.notes[0].name.split(' ')[0]) : ''}` : '';
+const nR = t => t.scores.length + (t.scores.length === 1 ? ' vurdering' : ' vurderinger');
+const avg = a => { a = a.filter(x => x != null); return a.length ? a.reduce((s, x) => s + x, 0) / a.length : null; };
+const f1 = v => v == null ? '–' : (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
+const kr = v => v == null ? '' : v.toLocaleString('nb-NO', {maximumFractionDigits: 2}) + '\u00a0kr';
+const MND = ['jan', 'feb', 'mar', 'apr', 'mai', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'des'];
+const dato = t => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t || ''); return m ? `${+m[3]}. ${MND[+m[2] - 1]} ${m[1]}` : ''; };
+const CAN = `<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l1 2v14l-1 2H8l-1-2V5z"/><path d="M7 7h10M7 17h10"/><path d="M13 9l-2.5 3.5h3L11 16"/></svg>`;
+
+let ratings = [], likes = new Map(), tests = [], sessions = [], sortKey = 'total', allSort = 'time';
+
+const byTotal = (a, b) => (b.total ?? -1) - (a.total ?? -1);
+const perL = v => v == null ? '' : kr(Math.round(v * 10) / 10) + '/l';
+const metaLine = t => [t.brand, t.ml ? t.ml + '\u00a0ml' : '', kr(t.price), perL(t.perL)].filter(Boolean).join(' · ');
+const byTime = (a, b) => (b.time || '').localeCompare(a.time || '');
+const bar = (label, v, size) => `<div class="bar-row"><span>${label}${label === 'Smak vs. pris' ? window.EDBadges.IB : ''}</span>${window.EDBadges.meter(v, size || '')}<b>${f1(v)}</b></div>`;
+const img = (t, cls) => t.photo ? `<img class="${cls || ''}" src="${esc(t.photo)}" alt="${esc(t.drink)}" loading="lazy" onerror="this.remove()">` : '';
+
+// Én «test» = én innsending: samme tidspunkt og samme drikk (kan ha flere testere)
+function toSessions(rs) {
+  const m = new Map();
+  for (const r of rs) { const k = r.time + '|' + EDParse.drinkKey(r.drink); if (!m.has(k)) m.set(k, []); m.get(k).push(r); }
+  return [...m.values()].map(g => {
+    const d = tests.find(x => x.key === EDParse.drinkKey(g[0].drink)) || {};
+    const pick = f => (g.find(r => r[f] != null && r[f] !== '') || {})[f] ?? null;
+    const taste = avg(g.map(r => r.taste)), value = avg(g.map(r => r.value));
+    const price = pick('price'), ml = pick('ml');
+    return { key: d.key, drink: d.drink || g[0].drink, brand: pick('brand') || d.brand || '', time: g[0].time, price, ml,
+      perL: price != null && ml ? price / ml * 1000 : null, photo: pick('photo') || d.photo || '',
+      notes: g.filter(r => r.note).map(r => ({name: r.name, text: r.note})), scores: g.map(r => ({name: r.name, taste: r.taste, value: r.value})),
+      taste, value, total: taste != null && value != null ? (taste + value) / 2 : (taste ?? value), drinkAll: d, rows: g };
+  }).sort(byTime);
+}
+
+const THUMB = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"/><path d="M7 10l4-8a3 3 0 0 1 3 3v4h5.5a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.1 21H7"/></svg>';
+function renderNylig() {
+  const box = $('#siste'), rest = sessions.slice(0, 12);
+  if (!rest.length) { box.innerHTML = `<div class="empty"><b>Ingen tester publisert ennå</b>Første test dukker opp her så snart den er lagt inn.</div>`; return; }
+  box.innerHTML = `<div class="sec-h"><h2 class="h">Siste tester</h2><a class="seall" href="#alle">Se alle</a></div><div class="nylig">${rest.map(t => {
+    const who = t.scores.map(s => s.name);
+    const whoH = who.slice(0, 2).map(n => `<button type="button" data-person="${esc(n)}">${esc(n)}</button>`).join(' og ') + (who.length > 2 ? ` +${who.length - 2}` : '');
+    const nl = t.rows.reduce((n, r) => n + ((likes.get(EDParse.cid(r)) || new Set()).size), 0);
+    return `<div class="nt" data-session="${sessions.indexOf(t)}" role="button" tabindex="0" aria-label="Se testen av ${esc(t.drink)}"><div class="im">${t.photo ? `<img src="${esc(t.photo)}" alt="${esc(t.drink)}" loading="lazy" onerror="this.remove()">` : ''}${CAN}
+        ${t.brand ? `<div class="tag">${esc(t.brand)}</div>` : ''}<div class="sc">${f1(t.total)}</div><div class="dt">${esc(dato(t.time))}</div></div>
+      <div class="bd"><h3>${esc(t.drink)}</h3><div class="who">${[t.ml ? t.ml + '\u00a0ml' : '', kr(t.price)].filter(Boolean).map(esc).concat(whoH).join(' · ')}</div>
+        ${window.EDBadges.meter(t.total, 'sm')}<div class="lk">${THUMB}<span>${nl}</span><span class="more" style="margin-left:auto">Se testen ›</span></div></div></div>`; }).join('')}</div>`;
+}
+
+function best(list, key, low) {
+  const l = list.filter(t => t[key] != null);
+  return l.length ? l.reduce((a, b) => (low ? b[key] < a[key] : b[key] > a[key]) ? b : a) : null;
+}
+function renderAwards() {
+  const n = tests.length;
+  const aw = [
+    ['Smakskongen', best(tests, 'taste'), 'taste', t => `Best smak av ${n} drikker · ${nR(t)}`],
+    ['Mest for pengene', best(tests, 'value'), 'value', t => t.perL != null ? `${kr(Math.round(t.perL * 10) / 10)} per liter` : 'Høyest smak vs. pris'],
+    ['Totalvinner', best(tests, 'total'), 'total', t => [t.brand, nR(t)].filter(Boolean).join(' · ')],
+    ['Bunnskraperen', n > 1 ? best(tests, 'total', true) : null, 'total', t => 'Laveste totalscore så langt']
+  ];
+  $('#kaaringer').innerHTML = `<div class="sec-h"><h2 class="h">Kåringer</h2></div><div class="awards">${aw.map(([title, t, k, sub]) => t
+    ? `<div class="award"><div class="top"><div class="t">${title}${title === 'Mest for pengene' ? window.EDBadges.IB : ''}</div><div class="s">${f1(t[k])}</div></div><div class="p">${esc(t.drink)}</div>${window.EDBadges.meter(t[k], 'sm')}<div class="sub">${esc(sub(t))}</div></div>`
+    : `<div class="award none"><div class="t">${title}</div><div class="p">Kåres når testene er inne</div></div>`).join('')}</div>`;
+}
+
+const me = () => { try { return localStorage.getItem('ed-me') || ''; } catch { return ''; } };
+function askName(then) {
+  const B = window.EDBadges;
+  B.sheet(`<h3>Hvem er du?</h3><p class="ksub">Skriv kallenavnet ditt. Det samme navnet brukes når du legger inn tester.</p>
+    <form id="nmF" style="display:flex;gap:8px;margin-top:12px"><input id="nmI" maxlength="40" required placeholder="Kallenavn" style="flex:1;font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 14px"><button class="add" style="border:0;cursor:pointer">Lagre</button></form>`,
+    (ov, close) => { const i = ov.querySelector('#nmI'); i.value = me(); i.focus(); ov.querySelector('#nmF').addEventListener('submit', e => { e.preventDefault(); const v = i.value.trim().slice(0, 40); if (!v) return; try { localStorage.setItem('ed-me', v); } catch {} close(); renderPrat(); if (then) then(v); }); });
+}
+function renderPrat() {
+  const box = $('#prat'), B = window.EDBadges;
+  const notes = ratings.filter(r => r.note).sort((a, b) => String(b.time).localeCompare(String(a.time))).slice(0, 12);
+  if (!notes.length) { box.innerHTML = ''; return; }
+  const m = me().toLowerCase();
+  box.innerHTML = `<div class="sec-h"><h2 class="h">Siste kommentarer</h2><div class="me">${m ? `Du er <b>${esc(me())}</b> <button type="button" data-rename>Bytt</button>` : `<button type="button" data-rename>Hvem er du?</button>`}</div></div>
+    <div class="prat">${notes.map(r => { const id = EDParse.cid(r), set = likes.get(id) || new Set(), on = m && set.has(m); return `<div class="cm"><div class="top"><button type="button" class="who" data-person="${esc(r.name)}">${esc(r.name)}</button><span class="what">${esc(dato(r.time))}</span></div>
+      <div class="what">${esc(r.drink)} · ${f1(avg([r.taste, r.value]))}</div><p>«${esc(r.note)}»</p>
+      <button type="button" class="like${on ? ' on' : ''}" data-like="${id}" aria-pressed="${on ? 'true' : 'false'}">👍 ${set.size || ''}</button></div>`; }).join('')}</div>`;
+}
+async function toggleLike(id) {
+  const cfg = window.EDConfig || {}, who = me();
+  if (!who) return askName(() => toggleLike(id));
+  const k = who.toLowerCase(), set = likes.get(id) || new Set();
+  const had = set.has(k); had ? set.delete(k) : set.add(k); likes.set(id, set);
+  window.EDBadges.setLikes(likes); renderPrat(); renderNylig(); renderFolk(); renderBoard(); refreshDetail();
+  try {
+    const r = await fetch(cfg.SCRIPT_URL, {method: 'POST', body: JSON.stringify({action: 'like', id, fra: who})});
+    const res = await r.json(); if (!res.ok) throw new Error(res.feil);
+    if (res.liked === had) { had ? set.add(k) : set.delete(k); window.EDBadges.setLikes(likes); renderPrat(); renderNylig(); renderFolk(); renderBoard(); refreshDetail(); }
+  } catch { had ? set.add(k) : set.delete(k); window.EDBadges.setLikes(likes); renderPrat(); renderNylig(); renderFolk(); renderBoard(); refreshDetail(); }
+}
+
+function renderFolk() {
+  const B = window.EDBadges, box = $('#folk');
+  const ps = B.peopleStats(ratings);
+  if (!ps.length) { box.innerHTML = ''; return; }
+  const names = people => people.map(p => `<button type="button" class="pname" data-person="${esc(p.name)}">${esc(p.name)}</button>`).join('');
+  const card = (icon, title, people, sub) => `<div class="award folk"><div class="top"><div class="t">${esc(title)}</div><div class="ic" aria-hidden="true">${icon}</div></div><div class="who">${names(people)}</div><div class="sub">${esc(sub)}</div></div>`;
+  const pm = B.prevMonth(), mw = B.pointsIn(ratings, pm);
+  const now = new Date(), cm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`, cl = B.pointsIn(ratings, cm), yl = B.pointsIn(ratings, String(now.getFullYear()));
+  const cards = [];
+  if (mw.length) cards.push(card('🤠', `Månedens koffeinkonge · ${B.monthName(pm)}`, mw, `${mw[0].pts} poeng`));
+  if (cl.length) cards.push(card('⏳', `Leder i ${B.monthName(cm)}`, cl, `${cl[0].pts} poeng så langt`));
+  if (yl.length) cards.push(card('🏆', `Årets koffeinkonge ${now.getFullYear()} · leder nå`, yl, `${yl[0].pts} poeng`));
+  B.titles(ratings, ps).forEach(t => cards.push(card(t.icon, t.title, t.people, t.sub(t.people[0]) + (t.people.length > 1 ? ' hver' : ''))));
+  box.innerHTML = `<div class="sec-h"><h2 class="h">Folkets kåringer</h2><button type="button" class="pill" data-info>Badges og regler</button></div><div class="awards">${cards.join('')}</div>`;
+}
+
+function renderBoard() {
+  const opts = [['total', 'Total'], ['taste', 'Smak'], ['value', 'Smak vs. pris'], ['perL', 'Kr per liter']];
+  const list = [...tests].sort((a, b) => sortKey === 'perL' ? (a.perL ?? 1e9) - (b.perL ?? 1e9) : (b[sortKey] ?? -1) - (a[sortKey] ?? -1));
+  const colors = ['var(--gold)', '#d8dfec', '#d08a5a'];
+  const rows = list.map((t, i) => `<div class="br"><span class="rk" style="${i < 3 ? 'color:' + colors[i] : ''}">${i + 1}</span>
+    <span class="nm"><b>${esc(t.drink)}</b><small>${esc([t.brand, nR(t)].filter(Boolean).join(' · '))}</small><small>${window.EDBadges.meter(t.total, 'sm')}</small>
+      <small class="mob">Smak ${f1(t.taste)} · verdi ${f1(t.value)}${t.perL != null ? ' · ' + esc(perL(t.perL)) : ''}</small></span>
+    <span class="c${sortKey === 'taste' ? ' sel' : ''}">${f1(t.taste)}</span><span class="c${sortKey === 'value' ? ' sel' : ''}">${f1(t.value)}</span>
+    <span class="c${sortKey === 'perL' ? ' sel' : ''}">${t.perL != null ? esc(kr(Math.round(t.perL))) : '–'}</span><span class="tot">${f1(t.total)}</span></div>`).join('');
+  const B = window.EDBadges, ps = B.peopleStats(ratings).sort((a, b) => b.points - a.points || b.n - a.n);
+  $('#toppliste').innerHTML = `<div class="main">
+      <div class="sec-h"><h2 class="h">Toppliste</h2><div class="pills">${opts.map(([k, l]) => `<button class="pill${k === sortKey ? ' on' : ''}" data-sort="${k}">${l}</button>`).join('')}</div></div>
+      ${tests.length ? `<div class="board"><div class="br head"><span>#</span><span>Drikk</span><span class="c">Smak</span><span class="c">Verdi${window.EDBadges.IB}</span><span class="c">Kr/l</span><span class="tot">Total</span></div>${rows}</div>`
+        : `<div class="empty"><b>Topplista er tom</b>Den fylles opp etter hvert som drikkene testes.</div>`}
+    </div>
+    <div class="side"><h2 class="h" style="font-size:28px;margin-bottom:4px">Testere</h2>
+      ${ps.length ? ps.slice(0, 10).map(p => { const bs = B.badgesOf(p).filter(x => x.done); return `<button type="button" class="judge" data-person="${esc(p.name)}">${B.avatarHtml(p.name, ratings)}
+        <div><div class="jn">${esc(p.name)}</div><div class="js">${p.n} ${p.n === 1 ? 'test' : 'tester'} · <b>${bs.length}</b> badges</div>${bs.length ? `<div class="icons" aria-hidden="true">${bs.slice(-6).map(x => x.icon).join('')}</div>` : ''}</div></button>`; }).join('')
+        : `<div class="empty"><b>Ingen testere ennå</b>Legg inn en test, så starter badge-jakten.</div>`}
+      <button type="button" class="ghost" data-info>Se alle badges</button>
+      <a class="cta" href="legg-inn.html">+ Legg inn ny test</a>
+    </div>`;
+}
+
+function card(t) {
+  return `<article class="card" data-drink="${esc(t.key)}" role="button" tabindex="0" aria-label="Se alle tester av ${esc(t.drink)}"><div class="im">${CAN}${img(t)}</div><div class="bd">
+    <div class="hd"><div><h3>${esc(t.drink)}</h3><div class="meta" style="font-size:13px">${esc(metaLine(t))}</div><div class="meta" style="font-size:13px">${dato(t.time) ? 'Sist testet ' + esc(dato(t.time)) + ' · ' : ''}${nR(t)}</div></div><div class="tt">${f1(t.total)}</div></div>
+    <div>${window.EDBadges.meter(t.total, 'sm')}</div>
+    <div class="bars">${bar('Smak', t.taste, 'sm')}${bar('Smak vs. pris', t.value, 'sm')}</div>
+    ${t.notes.length ? `<p class="quote" style="font-size:14px">${quote(t)}</p>` : ''}<span class="more">Se hva alle ga ›</span></div></article>`;
+}
+function renderAll() {
+  const opts = [['time', 'Sist testet'], ['total', 'Best'], ['name', 'A–Å']];
+  let html = `<div class="sec-h"><h2 class="h">Alle drikker</h2><div class="pills">${opts.map(([k, l]) => `<button class="pill${k === allSort ? ' on' : ''}" data-all="${k}">${l}</button>`).join('')}</div></div>`;
+  if (!tests.length) html += `<div class="empty"><b>Ingen drikker ennå</b>Alle drikker som er testet, samles her.</div>`;
+  const l = [...tests].sort(allSort === 'time' ? byTime : allSort === 'total' ? byTotal : (a, b) => a.drink.localeCompare(b.drink, 'nb'));
+  if (l.length) html += `<div class="grid">${l.map(card).join('')}</div>`;
+  $('#alle').innerHTML = html;
+}
+
+// ----- detaljvisning: hva hver tester ga -----
+let detail = null; // { kind, ref, ov }
+function ratingRow(r) {
+  const B = window.EDBadges, id = EDParse.cid(r), set = likes.get(id) || new Set(), m = me().toLowerCase(), on = m && set.has(m);
+  const tot = r.taste != null && r.value != null ? (r.taste + r.value) / 2 : (r.taste ?? r.value);
+  return `<div class="dt-r"><div class="rh">${B.avatarHtml(r.name, ratings)}<button type="button" class="nm" data-person="${esc(r.name)}">${esc(r.name)}</button><span class="rt">${f1(tot)}</span></div>
+    <div class="sv"><div>Smak<b>${r.taste ?? '–'}</b></div><div>Smak vs. pris<b>${r.value ?? '–'}</b></div></div>
+    ${r.note ? `<p>«${esc(r.note)}»</p>` : ''}
+    <button type="button" class="like${on ? ' on' : ''}" data-like="${id}" aria-pressed="${on ? 'true' : 'false'}" aria-label="${on ? 'Fjern like' : 'Lik vurderingen til ' + esc(r.name)}">👍 ${set.size || ''}</button></div>`;
+}
+function detailHtml(kind, ref) {
+  if (kind === 'session') {
+    const t = sessions.find(x => x.time === ref.time && x.key === ref.key); if (!t) return '';
+    return `<div class="dt-hero">${CAN}${img(t)}</div>
+      <div class="dt-top"><div style="min-width:0"><h3>${esc(t.drink)}</h3><div class="ksub">${esc(metaLine(t))}</div><div class="ksub">${esc(dato(t.time))} · ${nR(t)}</div></div><div class="dt-tot">${f1(t.total)}<small>TOTAL</small></div></div>
+      <div style="margin-top:14px">${window.EDBadges.meter(t.total, 'sm')}</div>
+      <div class="bars" style="margin-top:12px">${bar('Smak', t.taste, 'sm')}${bar('Smak vs. pris', t.value, 'sm')}</div>
+      <div class="lbl2">Hva hver tester ga</div><div class="dt-list">${t.rows.map(ratingRow).join('')}</div>
+      ${(() => { const d = tests.find(x => x.key === t.key); return d ? shareBlock(d) : ''; })()}
+      ${t.drinkAll && t.drinkAll.key && ratings.filter(r => EDParse.drinkKey(r.drink) === t.key).length > t.rows.length ? `<button type="button" class="ghost" style="margin-top:14px;width:100%" data-drink-open="${esc(t.key)}">Se alle tester av ${esc(t.drink)}</button>` : ''}`;
   }
-  const weekLabel = w => {
-    const m = /^(\d{4})-W(\d{1,2})$/.exec(w || '');
-    return m ? `Uke ${Number(m[2])} · ${m[1]}` : (w || 'Ukjent uke');
-  };
-  const store = {
-    get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
-    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
-  };
+  const d = tests.find(x => x.key === ref.key); if (!d) return '';
+  const ss = sessions.filter(x => x.key === d.key);
+  return `<div class="dt-hero">${CAN}${img(d)}</div>
+    <div class="dt-top"><div style="min-width:0"><h3>${esc(d.drink)}</h3><div class="ksub">${esc(metaLine(d))}</div><div class="ksub">${nR(d)}</div></div><div class="dt-tot">${f1(d.total)}<small>SNITT</small></div></div>
+    <div class="bars" style="margin-top:14px">${bar('Smak', d.taste, 'sm')}${bar('Smak vs. pris', d.value, 'sm')}</div>
+    ${shareBlock(d)}
+    ${ss.map(t => `<div class="lbl2">${esc(dato(t.time) || 'Uten dato')} · ${f1(t.total)}</div><div class="dt-list">${t.rows.map(ratingRow).join('')}</div>`).join('')}`;
+}
+function openDetail(kind, ref) {
+  if (detail && detail.ov && document.body.contains(detail.ov)) detail.ov.remove();
+  const html = detailHtml(kind, ref); if (!html) return;
+  window.EDBadges.sheet(html, ov => { detail = { kind, ref, ov }; });
+}
+function refreshDetail() {
+  if (!detail || !detail.ov || !document.body.contains(detail.ov)) { detail = null; return; }
+  const sh = detail.ov.querySelector('.ed-sheet'), top = sh.scrollTop, html = detailHtml(detail.kind, detail.ref);
+  if (!html) return;
+  sh.innerHTML = '<button type="button" class="x" aria-label="Lukk">×</button>' + html; sh.scrollTop = top;
+}
 
-  let TESTERS = ['Itrat Zishan', 'Tobias Frost', 'Atle Conradsen'];
 
-  // ---------- state ----------
-  let db = null, assets = null, user = null;
-  let canWrite = false, canEditSite = false;
-  let tests = [];            // normalized
-  let settings = {};
-  let view = 'week';
-  let boardSort = 'total';
-  let allWeek = 'all';
-  let editingId = null;
-
-  function normalize(d) {
-    const scores = Array.isArray(d.scores) ? d.scores.map(s => ({
-      name: typeof s?.name === 'string' ? s.name.slice(0, 40) : '',
-      taste: clampScore(s?.taste),
-      value: clampScore(s?.value)
-    })).filter(s => s.taste != null || s.value != null) : [];
-    const taste = avg(scores.map(s => s.taste));
-    const value = avg(scores.map(s => s.value));
-    const total = (taste != null && value != null) ? (taste + value) / 2 : (taste ?? value);
-    const price = num(d.price), ml = num(d.ml);
-    return {
-      id: String(d.id || ''),
-      image: typeof d.image === 'string' && /^https?:\/\//.test(d.image) ? d.image : null,
-      drink: typeof d.drink === 'string' ? d.drink : 'Uten navn',
-      brand: typeof d.brand === 'string' ? d.brand : '',
-      week: typeof d.week === 'string' ? d.week : '',
-      price, ml,
-      perL: (price != null && ml) ? price / ml * 1000 : null,
-      notes: typeof d.notes === 'string' ? d.notes : '',
-      createdAt: num(d.createdAt) || 0,
-      scores, taste, value, total
-    };
-  }
-
-  // ---------- rendering ----------
-  function scoreBar(label, v) {
-    return el('div', {class: 'bar-row'},
-      el('span', {class: 'lbl', text: label}),
-      el('div', {class: 'bar'}, (() => { const i = el('i'); i.style.width = (v ? v * 10 : 0) + '%'; i.style.background = color(v); return i; })()),
-      el('b', {text: fmt(v)})
-    );
-  }
-
-  function card(t) {
-    const metaBits = [t.brand, kr(t.price), t.ml ? t.ml + ' ml' : null, t.perL != null ? kr(t.perL) + '/l' : null].filter(Boolean);
-    const totalEl = el('div', {class: 'total'}, fmt(t.total), el('small', {text: 'Total'}));
-    totalEl.style.color = color(t.total);
-    const pic = t.image ? el('div', {class: 'pic', onclick: () => openImg(t.image, t.drink)}, img(t.image, null, t.drink)) : null;
-    return el('article', {class: 'card'},
-      pic,
-      el('div', {class: 'card-h'},
-        el('div', {},
-          el('h3', {text: t.drink}),
-          el('div', {class: 'meta', text: metaBits.join(' · ') || ' '}),
-          el('div', {class: 'meta', text: weekLabel(t.week)})
-        ),
-        totalEl
-      ),
-      el('div', {class: 'bars'}, scoreBar('Smak', t.taste), scoreBar('Smak vs pris', t.value)),
-      t.scores.length ? el('div', {class: 'testers'}, t.scores.map(s =>
-        el('span', {class: 'chip'}, (s.name || 'Anonym') + ' ', el('b', {text: `${s.taste ?? '–'} / ${s.value ?? '–'}`}))
-      )) : null,
-      t.notes ? el('p', {class: 'notes', text: '«' + t.notes + '»'}) : null
-    );
-  }
-
-  function emptyBox(title, text) {
-    return el('div', {class: 'empty'}, el('strong', {text: title}), text,
-      null);
-  }
-
-  function weeksSorted() {
-    return [...new Set(tests.map(t => t.week).filter(Boolean))].sort().reverse();
-  }
-
-  // ---------- icons ----------
-  const svg = (paths, vb = '0 0 24 24') => { const w = document.createElement('span'); w.innerHTML = `<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`; return w.firstChild; };
-  const ICON = {
-    crown: () => svg('<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5L3 8z"/>'),
-    bolt: () => svg('<path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" fill="currentColor" stroke="none"/>'),
-    trophy: () => svg('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0V4z"/><path d="M17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/>'),
-    star: () => svg('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>'),
-    bigCrown: () => svg('<path d="M4 34L10 10l13 14L32 4l9 20 13-14 6 24z" fill="currentColor" opacity=".25"/><path d="M4 34L10 10l13 14L32 4l9 20 13-14 6 24z"/><path d="M6 40h52"/>', '0 0 64 44')
-  };
-
-  // ---------- animation helpers ----------
-  let animate = true;           // animate on first data + tab switches only
-  function countUp(node, target, decimals = 1, suffix = '') {
-    const final = target == null ? '–' : fmtN(target, decimals) + suffix;
-    if (!animate || target == null || matchMedia('(prefers-reduced-motion: reduce)').matches) { node.textContent = final; return; }
-    const t0 = performance.now(), dur = 1100;
-    const step = now => {
-      const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
-      node.textContent = fmtN(target * e, decimals) + suffix;
-      if (p < 1) requestAnimationFrame(step); else node.textContent = final;
-    };
-    node.textContent = fmtN(0, decimals) + suffix;
-    requestAnimationFrame(step);
-  }
-  const fmtN = (v, d) => v.toFixed(d).replace('.', ',');
-  const stagger = (nodes) => { nodes.forEach((n, i) => n.style.setProperty('--i', i)); return nodes; };
-  function playAnim() {
-    animate = true;
-    document.body.classList.remove('anim'); void document.body.offsetWidth; document.body.classList.add('anim');
-    clearTimeout(playAnim.t); playAnim.t = setTimeout(() => { animate = false; document.body.classList.remove('anim'); }, 2600);
-  }
-
-  // ---------- awards ----------
-  // Like scorer (slik de vises, med én desimal) gir delt plass
-  const r1 = v => v == null ? null : Math.round(v * 10) / 10;
-  const ranksFor = (list, key) => list.map(t => 1 + list.filter(o => r1(o[key]) > r1(t[key])).length);
-  function bestBy(list, key) {
-    const l = list.filter(t => t[key] != null);
-    if (!l.length) return null;
-    const top = Math.max(...l.map(t => r1(t[key])));
-    return l.filter(t => r1(t[key]) === top);
-  }
-  function awardCard(icon, title, winners, key, sub, opts = {}) {
-    const t = winners && winners[0];
-    const names = winners ? winners.map(w => w.drink) : [];
-    const who = names.length <= 1 ? (names[0] || '') : names.slice(0, -1).join(', ') + ' og ' + names[names.length - 1];
-    const big = el('div', {class: 'big'});
-    const node = el('div', {class: 'award' + (t ? '' : ' none')},
-      el('div', {class: 'ico'}, icon()),
-      el('div', {class: 't', text: title}),
-      el('div', {class: 'who', text: t ? who : 'Ingen kandidat ennå'}),
-      el('div', {class: 'sub', text: t ? (winners.length > 1 ? 'Delt førsteplass' : sub(t)) : 'Kåres når første test er lagt inn'}),
-      t ? big : null,
-      t && t.image ? img(t.image, 'thumb') : null
-    );
-    if (t) countUp(big, opts.value ? opts.value(t) : t[key], opts.decimals ?? 1, opts.suffix || '');
-    return node;
-  }
-  function renderAwards(box) {
-    const weeks = weeksSorted();
-    const thisWeek = tests.filter(t => t.week === weeks[0]);
-    const n = tests.length;
-    const cards = [
-      awardCard(ICON.crown, 'Smakskongen', bestBy(tests, 'taste'), 'taste', t => `Best smak av ${n} tester`),
-      awardCard(ICON.bolt, 'Value for money', bestBy(tests, 'value'), 'value', t => t.perL != null ? `${kr(t.perL)} per liter` : 'Mest smak for pengene'),
-      awardCard(ICON.trophy, 'Totalvinner', bestBy(tests, 'total'), 'total', t => [t.brand, weekLabel(t.week)].filter(Boolean).join(' · ')),
-      awardCard(ICON.star, 'Ukens vinner', bestBy(thisWeek, 'total'), 'total', t => weekLabel(t.week))
-    ];
-    box.append(el('div', {class: 'awards'}, stagger(cards)));
-  }
-
-  // ---------- podium ----------
-  function podium(list, key) {
-    const scored = list.filter(t => t[key] != null);
-    if (!scored.length) return null;
-    const rk = ranksFor(scored, key);
-    // Én pallplass per plassering; alle som deler plassen står på samme pallplass
-    const ranks = [...new Set(rk)].sort((x, y) => x - y).filter(r => r <= 3).slice(0, 3);
-    const slots = ranks.map(r => ({ rank: r, items: scored.filter((_, i) => rk[i] === r) }));
-    const pod = (slot, place) => {
-      if (!slot) return el('div', {class: 'pod p' + place});
-      const items = slot.items, t = items[0];
-      const sc = el('div', {class: 'sc'}); sc.style.color = place === 1 ? 'var(--acid)' : '#fff';
-      countUp(sc, t[key]);
-      const pics = items.filter(x => x.image).slice(0, 4).map(x => { const i = img(x.image, 'ph', x.drink); i.addEventListener('click', () => openImg(x.image, x.drink)); return i; });
-      return el('div', {class: 'pod p' + place + (items.length > 1 ? ' shared' : '')},
-        place === 1 ? (() => { const c = ICON.bigCrown(); c.classList.add('crown'); return c; })() : null,
-        pics.length ? el('div', {class: 'phs'}, pics) : null,
-        items.map(x => el('div', {class: 'nm', text: x.drink})),
-        el('div', {class: 'br', text: items.length > 1 ? `Delt ${slot.rank}. plass` : (t.brand || weekLabel(t.week))}),
-        sc,
-        el('div', {class: 'block', text: String(slot.rank)})
-      );
-    };
-    return el('div', {class: 'podium-wrap'},
-      el('div', {class: 'podium'}, el('div', {class: 'rays'}), pod(slots.find(x => x.rank === 2), 2), pod(slots.find(x => x.rank === 1), 1), pod(slots.find(x => x.rank === 3), 3)));
-  }
-
-  // ---------- jury ----------
-  function renderJury(box) {
-    const by = new Map();
-    for (const t of tests) for (const s of t.scores) {
-      const k = (s.name || 'Anonym').trim();
-      if (!by.has(k)) by.set(k, {name: k, taste: [], value: []});
-      const j = by.get(k);
-      if (s.taste != null) j.taste.push(s.taste);
-      if (s.value != null) j.value.push(s.value);
-    }
-    TESTERS.forEach(n => { if (!by.has(n)) by.set(n, {name: n, taste: [], value: []}); });
-    const judges = [...by.values()].map(j => ({...j, avg: avg([...j.taste, ...j.value]), count: Math.max(j.taste.length, j.value.length)}));
-    const rated = judges.filter(j => j.avg != null);
-    const kind = rated.length > 1 ? rated.reduce((a, b) => b.avg > a.avg ? b : a) : null;
-    const hard = rated.length > 1 ? rated.reduce((a, b) => b.avg < a.avg ? b : a) : null;
-    box.append(el('h2', {class: 'sec'}, 'Dommerpanelet', el('small', {text: 'snittscore gitt'})));
-    const cards = judges.map(j => {
-      const initials = j.name.split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase();
-      const tag = j === kind ? el('span', {class: 'tag kind', text: 'Snillest'}) : j === hard ? el('span', {class: 'tag hard', text: 'Strengest'}) : null;
-      return el('div', {class: 'judge'},
-        el('div', {class: 'avatar', text: initials || '?'}),
-        el('div', {style: 'min-width:0;flex:1'},
-          el('div', {class: 'jn', text: j.name}),
-          el('div', {class: 'st'}, 'Smak ', el('b', {text: fmt(avg(j.taste))}), ' · Verdi ', el('b', {text: fmt(avg(j.value))}), ` · ${j.count} tester`),
-          tag)
-      );
-    });
-    box.append(el('div', {class: 'jury'}, stagger(cards)));
-  }
-
-  function renderWeek() {
-    const box = $('#view-week'); box.replaceChildren();
-    renderAwards(box);
-    if (!tests.length) { box.append(el('div', {style: 'height:14px'}), emptyBox('Ingen tester ennå', 'Når dere legger inn den første testen, dukker den opp her.')); renderJury(box); return; }
-    const latest = weeksSorted()[0];
-    const items = tests.filter(t => t.week === latest).sort((a, b) => (b.total ?? -1) - (a.total ?? -1));
-    const hero = el('div', {class: 'hero', style: 'margin-top:22px'},
-      el('div', {class: 'hero-top'},
-        el('div', {}, el('div', {class: 'kicker', text: 'Siste test'}), el('h2', {class: 'sec', style: 'margin:4px 0 0', text: weekLabel(latest)})),
-        el('div', {class: 'meta', text: items.length + (items.length === 1 ? ' drikk testet' : ' drikker testet')})
-      ),
-      el('div', {class: 'grid'}, stagger(items.map(card)))
-    );
-    box.append(hero);
-    renderJury(box);
-  }
-
-  function boardTable(list, sortKey) {
-    const t = el('div', {class: 'lb'},
-      el('div', {class: 'lb-row head'},
-        el('span', {text: '#'}), el('span', {text: 'Drikk'}),
-        el('span', {class: 'num', text: 'Smak'}), el('span', {class: 'num', text: 'Verdi'}), el('span', {class: 'num', text: 'Total'}))
-    );
-    const scored = list.filter(x => x[sortKey] != null);
-    const rk = ranksFor(scored, sortKey);
-    list.forEach((x, i) => {
-      const rank = rk[scored.indexOf(x)] ?? '–';
-      const cell = (k, v) => { const n = el('span', {class: 'num' + (k === sortKey ? ' sel' : ''), text: fmt(v)}); if (k !== sortKey) n.style.color = color(v); return n; };
-      const row = el('div', {class: 'lb-row'},
-        el('span', {class: 'rank' + (rank === 1 ? ' first' : ''), text: String(rank)}),
-        el('span', {class: 'nm'}, el('div', {text: x.drink}), el('small', {text: [x.brand, weekLabel(x.week), kr(x.price)].filter(Boolean).join(' · ')})),
-        cell('taste', x.taste), cell('value', x.value), cell('total', x.total)
-      );
-      row.style.setProperty('--i', Math.min(i, 12));
-      t.append(row);
-    });
-    return t;
-  }
-
-  function renderBoard() {
-    const box = $('#view-board'); box.replaceChildren();
-    if (!tests.length) { box.append(emptyBox('Topplista er tom', 'Legg inn tester for å se hvem som topper.')); return; }
-    const opts = [['total', 'Total'], ['taste', 'Smak'], ['value', 'Value for money']];
-    box.append(el('div', {class: 'lb-ctrl'}, opts.map(([k, l]) =>
-      el('button', {class: 'pill' + (boardSort === k ? ' on' : ''), text: l, onclick: () => { boardSort = k; playAnim(); renderBoard(); }}))));
-    const list = [...tests].sort((a, b) => (b[boardSort] ?? -1) - (a[boardSort] ?? -1));
-    const p = podium(list, boardSort); if (p) box.append(p);
-    box.append(boardTable(list, boardSort));
-  }
-
-  function renderAll() {
-    const box = $('#view-all'); box.replaceChildren();
-    if (!tests.length) { box.append(emptyBox('Ingen tester ennå', 'Alle tester samles her, uke for uke.')); return; }
-    const weeks = weeksSorted();
-    if (allWeek !== 'all' && !weeks.includes(allWeek)) allWeek = 'all';
-    const sel = el('select', {onchange: e => { allWeek = e.target.value; renderAll(); }},
-      el('option', {value: 'all', text: 'Alle uker'}), weeks.map(w => el('option', {value: w, text: weekLabel(w)})));
-    sel.value = allWeek;
-    box.append(el('div', {class: 'filter'}, sel));
-    for (const w of weeks) {
-      if (allWeek !== 'all' && w !== allWeek) continue;
-      const items = tests.filter(t => t.week === w).sort((a, b) => (b.total ?? -1) - (a.total ?? -1));
-      box.append(el('h2', {class: 'sec'}, weekLabel(w), el('small', {text: items.length + (items.length === 1 ? ' drikk' : ' drikker')})));
-      box.append(el('div', {class: 'grid'}, items.map(card)));
-    }
-    const noWeek = tests.filter(t => !t.week);
-    if (noWeek.length && allWeek === 'all') {
-      box.append(el('h2', {class: 'sec', text: 'Uten uke'}), el('div', {class: 'grid'}, noWeek.map(card)));
-    }
-  }
-
-  function render() {
-    renderWeek(); renderBoard(); renderAll();
-  }
-
-  function setView(v) {
-    view = v;
-    document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.view === v));
-    ['week', 'board', 'all'].forEach(k => $('#view-' + k).classList.toggle('hidden', k !== v));
-    if (location.hash.slice(1) !== v) history.replaceState(null, '', '#' + v);
-  }
-  $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.view !== view) { playAnim(); setView(b.dataset.view); render(); } });
-  window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (['week', 'board', 'all'].includes(h)) setView(h); });
-  { const h = location.hash.slice(1); if (['week', 'board', 'all'].includes(h)) setView(h); }
-
-  // ---------- lightbox ----------
-  function openImg(src, cap) { const lb = $('#lightbox'); lb.querySelector('img').src = src; lb.querySelector('.cap').textContent = cap || ''; lb.classList.remove('hidden'); }
-  $('#lightbox').addEventListener('click', () => $('#lightbox').classList.add('hidden'));
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#lightbox').classList.add('hidden'); });
-  const img = (src, cls, alt) => { const i = el('img', {src, class: cls || null, alt: alt || '', loading: 'lazy', referrerpolicy: 'no-referrer'}); i.addEventListener('error', () => i.remove()); return i; };
-
-  // ---------- status ----------
-  function showStatus(msg) { const s = $('#status'); s.textContent = msg; s.classList.toggle('hidden', !msg); }
-
-  // ---------- boot ----------
-  async function fetchData() {
-    const id = (window.EDConfig || {}).SHEET_ID;
-    const base = `https://docs.google.com/spreadsheets/d/${id}/gviz/tq`;
-    // 1) JSONP via <script> – no CORS needed
-    try {
-      const table = await new Promise((resolve, reject) => {
-        const cb = '__ed' + Date.now();
-        const sc = document.createElement('script');
-        const done = () => { delete window[cb]; sc.remove(); clearTimeout(t); };
-        const t = setTimeout(() => { done(); reject(new Error('timeout')); }, 12000);
-        window[cb] = res => { done(); res && res.status !== 'error' && res.table ? resolve(res.table) : reject(new Error('gviz error')); };
-        sc.onerror = () => { done(); reject(new Error('load error')); };
-        sc.src = `${base}?gid=0&headers=1&tqx=out:json;responseHandler:${cb}&_=${Date.now()}`;
-        document.head.append(sc);
+// ----- deling: lenker, QR-koder og delekort -----
+const siteBase = () => location.href.split('#')[0].split('?')[0].replace(/index\.html$/, '');
+const drinkUrl = key => siteBase() + '#drikk/' + encodeURIComponent(key);
+function toast(msg) { document.querySelectorAll('.ed-toast').forEach(n => n.remove()); const t = document.createElement('div'); t.className = 'ed-toast'; t.setAttribute('role', 'status'); t.textContent = msg; document.body.append(t); clearTimeout(toast.t); toast.t = setTimeout(() => t.remove(), 4500); }
+function copyQuiet(t) {
+  try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).catch(() => {}); return; } } catch {}
+  try { const ta = document.createElement('textarea'); ta.style.cssText = 'position:fixed;opacity:0'; ta.value = t; document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); } catch {}
+}
+function drawQR(x, text, px, py, size, dark) {
+  const m = window.KTQR(text, 'M'), n = m.length, q = 2, cell = Math.floor(size / (n + q * 2)), real = cell * (n + q * 2), off = Math.floor((size - real) / 2);
+  x.fillStyle = '#ffffff'; x.beginPath(); if (x.roundRect) x.roundRect(px, py, size, size, Math.round(size * .07)); else x.rect(px, py, size, size); x.fill();
+  x.fillStyle = dark || '#07122b';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (m[r][c]) x.fillRect(px + off + (c + q) * cell, py + off + (r + q) * cell, cell, cell);
+}
+const qrCache = new Map();
+function qrData(text, size) {
+  const k = text + '|' + size; if (qrCache.has(k)) return qrCache.get(k);
+  try { const c = document.createElement('canvas'); c.width = c.height = size; drawQR(c.getContext('2d'), text, 0, 0, size); const u = c.toDataURL('image/png'); qrCache.set(k, u); return u; } catch { return ''; }
+}
+async function shareLink(title, text, url) {
+  try { if (navigator.share) { await navigator.share({ title, text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  copyQuiet(text + ' ' + url); toast('Lenken er kopiert.');
+}
+function renderDel() {
+  if (PRIV) { $('#del').innerHTML = ''; return; }
+  const url = siteBase();
+  $('#del').innerHTML = `<div class="sharecard">
+    <img class="qr" src="${qrData(url, 396)}" alt="QR-kode til ENERGY LAB">
+    <div style="flex:1;min-width:0"><h2 class="h" style="font-size:28px">Del ENERGY LAB</h2>
+      <div style="color:var(--muted);margin-top:6px;line-height:1.45">Vis QR-koden til nye testere. De scanner med kameraet og kan legge inn sin første test med en gang. Jo flere som tester, jo bedre blir topplista.</div>
+      <div class="btns"><button type="button" class="btn gold" data-share-site>Del siden</button><button type="button" class="btn" data-copy="${esc(url)}">Kopier lenke</button></div></div></div>`;
+}
+function shareBlock(d) {
+  if (PRIV) return '';
+  const url = drinkUrl(d.key);
+  return `<div class="shr"><img src="${qrData(url, 276)}" alt="QR-kode til ${esc(d.drink)}">
+    <div style="flex:1;min-width:0"><b>Del ${esc(d.drink)}</b><div style="color:var(--muted);font-size:13px;margin-top:2px">Vis QR-koden, eller del et ferdig bilde med score og lenke.</div>
+    <div class="btns"><button type="button" class="btn gold" data-story="${esc(d.key)}">Lag delekort</button><button type="button" class="btn" data-share-drink="${esc(d.key)}">Del lenke</button></div></div></div>`;
+}
+async function storyCanvas(d, rank) {
+  try { await document.fonts.load('100px Anton'); } catch {}
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
+  const x = c.getContext('2d'), A = 'Anton, Impact, sans-serif';
+  const g = x.createRadialGradient(540, -200, 50, 540, -200, 1300); g.addColorStop(0, '#17336f'); g.addColorStop(1, '#07122b');
+  x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
+  x.fillStyle = '#f4f6fb'; x.font = `130px ${A}`; x.fillText('ENERGY', 60, 200); x.fillStyle = '#e2c98f'; x.fillText('LAB', 60 + x.measureText('ENERGY').width + 26, 200);
+  // boks-illustrasjon
+  x.fillStyle = '#0e1c3d'; x.fillRect(60, 260, 960, 620);
+  x.save(); x.beginPath(); x.rect(60, 260, 960, 620); x.clip(); x.strokeStyle = 'rgba(74,163,255,.08)'; x.lineWidth = 40;
+  for (let i = -1200; i < 1200; i += 100) { x.beginPath(); x.moveTo(i, 950); x.lineTo(i + 800, 150); x.stroke(); }
+  x.translate(400, 570); x.rotate(-0.12);
+  x.fillStyle = '#c9d3e6'; x.beginPath(); x.ellipse(0, -230, 120, 28, 0, 0, Math.PI * 2); x.fill();
+  x.fillStyle = '#4aa3ff'; x.fillRect(-120, -230, 240, 460);
+  x.fillStyle = '#1f6fd1'; x.fillRect(-120, -230, 60, 460);
+  x.fillStyle = '#e2c98f'; x.beginPath(); x.moveTo(20, -120); x.lineTo(-40, 30); x.lineTo(5, 30); x.lineTo(-25, 140); x.lineTo(55, -20); x.lineTo(10, -20); x.lineTo(45, -120); x.closePath(); x.fill();
+  x.fillStyle = '#9fb0d0'; x.beginPath(); x.ellipse(0, 230, 120, 28, 0, 0, Math.PI); x.fill();
+  x.restore();
+  const tag = rank ? `#${rank} PÅ TOPPLISTA` : 'ENERGIDRIKKTEST';
+  x.font = '800 34px Inter, sans-serif'; const tw = x.measureText(tag).width;
+  x.fillStyle = '#07122b'; x.fillRect(96, 296, tw + 48, 66); x.fillStyle = '#e2c98f'; x.fillText(tag, 120, 341);
+  x.fillStyle = '#e2c98f'; x.beginPath(); x.arc(820, 760, 170, 0, Math.PI * 2); x.fill();
+  x.fillStyle = '#1a1408'; x.textAlign = 'center'; x.font = `170px ${A}`; x.fillText(f1(d.total), 820, 810);
+  x.font = '800 28px Inter, sans-serif'; x.fillText(nR(d).toUpperCase(), 820, 860);
+  x.textAlign = 'left'; x.fillStyle = '#f4f6fb'; x.font = `110px ${A}`;
+  const words = String(d.drink).toUpperCase().split(/\s+/); let line = '', y = 1020; const lines = [];
+  words.forEach(w => { const tl = line ? line + ' ' + w : w; if (x.measureText(tl).width > 960 && line) { lines.push(line); line = w; } else line = tl; }); lines.push(line);
+  lines.slice(0, 2).forEach(l => { x.fillText(l, 60, y); y += 118; });
+  x.fillStyle = '#9fb0d0'; x.font = '500 40px Inter, sans-serif'; x.fillText(metaLine(d), 60, y - 40);
+  let by = y + 40; const top = by;
+  [['Smak', d.taste], ['Smak vs. pris', d.value]].forEach(([l, v]) => {
+    x.fillStyle = '#9fb0d0'; x.font = '600 34px Inter, sans-serif'; x.fillText(l, 60, by + 28);
+    x.fillStyle = '#223766'; x.fillRect(60, by + 48, 560, 30); x.fillStyle = '#e2c98f'; x.fillRect(60, by + 48, 56 * (v || 0), 30);
+    x.fillStyle = '#f4f6fb'; x.font = `52px ${A}`; x.fillText(f1(v), 640, by + 80); by += 130;
+  });
+  try { drawQR(x, drinkUrl(d.key), 760, top, 260); x.fillStyle = '#e2c98f'; x.font = '800 26px Inter, sans-serif'; x.textAlign = 'center'; x.fillText('SCAN FOR Å SE DRIKKEN', 890, top + 300); x.textAlign = 'left'; } catch {}
+  x.fillStyle = '#e2c98f'; x.font = '700 34px Inter, sans-serif'; x.fillText(siteBase().replace(/^https?:\/\//, ''), 60, 1860);
+  return c;
+}
+async function openStory(key) {
+  const d = tests.find(x => x.key === key); if (!d) return;
+  toast('Lager delekort …');
+  const ranked = [...tests].filter(t => t.total != null).sort((a, b) => b.total - a.total);
+  const rank = ranked.findIndex(t => t.key === key) + 1 || null;
+  const c = await storyCanvas(d, rank);
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92));
+  const name = 'energy-lab-' + String(key).replace(/[^a-z0-9]+/gi, '-') + '.jpg';
+  const file = new File([blob], name, { type: 'image/jpeg' });
+  const url = URL.createObjectURL(blob), link = drinkUrl(key), text = `${d.drink}: ${f1(d.total)} på ENERGY LAB` + (rank ? ` (#${rank} på topplista)` : '');
+  const canFiles = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+  document.querySelectorAll('.ed-toast').forEach(n => n.remove());
+  window.EDBadges.sheet(`<h3 class="h" style="font-size:28px;color:var(--gold);text-align:center">Delekort</h3>
+    <img src="${url}" alt="Delekort for ${esc(d.drink)}" style="display:block;width:min(62vw,260px);aspect-ratio:9/16;object-fit:cover;margin:12px auto 0;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.5);-webkit-touch-callout:default">
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px">
+      ${canFiles ? '<button type="button" class="btn gold" data-st-share>Del bilde + lenke</button>' : ''}
+      <button type="button" class="btn" data-st-link>Del bare lenken</button>
+      <button type="button" class="btn" data-st-copy>Kopier lenke</button>
+      ${canFiles ? '' : `<a class="btn" style="text-align:center;text-decoration:none;color:var(--ink)" href="${url}" download="${name}">Last ned bildet</a>`}
+    </div>
+    <p style="color:var(--muted);font-size:13px;line-height:1.45;margin:14px 0 0"><b style="color:var(--ink)">Snap og Instagram story:</b> lenken kopieres når du deler. Legg til et lenke-klistremerke 🔗 og lim den inn. Bildet har også en QR-kode til drikken.</p>`,
+    (ov) => {
+      ov.addEventListener('click', async e => {
+        if (e.target.closest('[data-st-share]')) { copyQuiet(link); try { await navigator.share({ files: [file], text: text + '\n' + link }); toast('Lenken er kopiert. Lim den inn som lenke-klistremerke i storyen.'); } catch (er) { if (!er || er.name !== 'AbortError') toast('Fikk ikke delt. Hold fingeren på bildet og lagre det i Bilder.'); } }
+        else if (e.target.closest('[data-st-link]')) shareLink('ENERGY LAB', text, link);
+        else if (e.target.closest('[data-st-copy]')) { copyQuiet(link); toast('Lenken er kopiert.'); }
       });
-      return EDParse.parseRows(EDParse.gvizToRows(table));
-    } catch (e) {
-      // 2) CSV via fetch
-      const r = await fetch(`${base}?tqx=out:csv&gid=0&headers=1&_=${Date.now()}`);
-      const text = await r.text();
-      if (!r.ok || /^\s*</.test(text)) throw e;
-      return EDParse.parseSheet(text);
-    }
+    });
+}
+// ----- «Nytt i ENERGY LAB»: vises én gang per nyhet -----
+const NEWS_KEY = 'ed-nytt-2026-11-27';
+function seenNews() { try { localStorage.setItem(NEWS_KEY, '1'); } catch {} }
+function showNews(after) {
+  if (PRIV) return false;
+  try { if (localStorage.getItem(NEWS_KEY)) return false; } catch { return false; }
+  seenNews();
+  const row = (i, b, t) => `<div style="display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px"><span style="font-size:26px;width:34px;text-align:center;flex:0 0 auto">${i}</span><span><b>${b}</b><br><span style="color:var(--muted);font-size:13px">${t}</span></span></div>`;
+  let done = false;
+  const fin = () => { if (done) return; done = true; if (after) setTimeout(after, 400); };
+  window.EDBadges.sheet(`<div style="text-align:center;font-size:40px">🆕📲</div><h3 class="h" style="font-size:30px;color:var(--gold);text-align:center;margin-top:6px">Nytt i ENERGY LAB</h3>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px">
+      ${row('👆', 'Trykk på en test', 'Se hva hver tester ga i smak og smak vs. pris, med kommentarer og likes.')}
+      ${row('📸', 'Delekort', 'Lag et ferdig story-bilde av en drikk, med score og QR-kode. Del til Snap, Instagram eller chatten.')}
+      ${row('🔗', 'Del bilde + lenke', 'Lenken følger med, og kopieres så du kan lime den inn som lenke-klistremerke.')}
+      ${row('🔳', 'QR-kode til siden', 'På forsiden. Vis den til nye testere, så er de inne med en gang.')}
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:18px">
+      <button type="button" class="btn gold" data-news-try>Prøv delingen</button>
+      <button type="button" class="btn" data-news-ok>Kult, skjønner</button>
+    </div>`, (ov, close) => {
+      ov.addEventListener('click', e => {
+        if (e.target.closest('[data-news-ok]')) { close(); fin(); }
+        else if (e.target.closest('[data-news-try]')) { close(); done = true; const el = document.getElementById('del'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+        else if (e.target === ov || e.target.closest('.x')) fin();
+      });
+    });
+  return true;
+}
+function openFromHash() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h.startsWith('drikk/') && tests.length) { const k = h.slice(6); if (tests.some(t => t.key === k)) openDetail('drink', { key: k }); }
+}
+window.addEventListener('hashchange', openFromHash);
+
+function render() { refreshDetail(); renderDel(); renderNylig(); renderPrat(); renderAwards(); renderFolk(); renderBoard(); renderAll(); }
+
+document.addEventListener('click', e => {
+  const p = e.target.closest('[data-sort]'); if (p) { sortKey = p.dataset.sort; renderBoard(); return; }
+  const a = e.target.closest('[data-all]'); if (a) { allSort = a.dataset.all; renderAll(); return; }
+  const pp = e.target.closest('[data-person]'); if (pp) { window.EDBadges.openProfile(pp.dataset.person, ratings); return; }
+  const lk = e.target.closest('[data-like]'); if (lk) { toggleLike(lk.dataset.like); return; }
+  if (e.target.closest('[data-share-site]')) { shareLink('ENERGY LAB', 'Bli med og test energidrikk på ENERGY LAB 🥤⚡', siteBase()); return; }
+  const cp = e.target.closest('[data-copy]'); if (cp) { copyQuiet(cp.dataset.copy); toast('Lenken er kopiert.'); return; }
+  const st = e.target.closest('[data-story]'); if (st) { openStory(st.dataset.story); return; }
+  const sd = e.target.closest('[data-share-drink]'); if (sd) { const d = tests.find(x => x.key === sd.dataset.shareDrink); if (d) shareLink('ENERGY LAB', `${d.drink}: ${f1(d.total)} på ENERGY LAB`, drinkUrl(d.key)); return; }
+  const dop = e.target.closest('[data-drink-open]'); if (dop) { openDetail('drink', { key: dop.dataset.drinkOpen }); return; }
+  const ses = e.target.closest('[data-session]'); if (ses) { const t = sessions[+ses.dataset.session]; if (t) openDetail('session', { time: t.time, key: t.key }); return; }
+  const dr = e.target.closest('[data-drink]'); if (dr) { openDetail('drink', { key: dr.dataset.drink }); return; }
+  if (e.target.closest('[data-rename]')) { askName(); return; }
+  if (e.target.closest('[data-welcome]')) { window.EDBadges.welcome(true); return; }
+  if (e.target.closest('[data-badges]')) { e.preventDefault(); window.EDBadges.openInfo(ratings); return; }
+  if (e.target.closest('[data-info]')) window.EDBadges.openInfo(ratings);
+});
+
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-session],[data-drink]')) { e.preventDefault(); e.target.click(); } });
+
+// active nav link while scrolling
+const navLinks = [...document.querySelectorAll('nav.bnav a[data-s]')];
+const spy = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) navLinks.forEach(a => a.classList.toggle('on', a.dataset.s === en.target.id)); }), {rootMargin: '-40% 0px -55% 0px'});
+['siste', 'toppliste', 'alle'].forEach(id => spy.observe(document.getElementById(id)));
+
+let lastSig = '', firstDone = false, loading = false;
+function readCache() { try { return JSON.parse(localStorage.getItem('ed-cache') || 'null'); } catch { return null; } }
+function apply(rows, likeRows) {
+  ratings = EDParse.rowsToRatings(rows);
+  const m = new Map();
+  (likeRows || []).slice(1).forEach(r => { const id = String(r[1] || '').trim(), fra = String(r[2] || '').trim().toLowerCase(); if (id && fra) { if (!m.has(id)) m.set(id, new Set()); m.get(id).add(fra); } });
+  likes = m; window.EDBadges.setLikes(likes);
+  tests = EDParse.toDrinks(ratings);
+  sessions = toSessions(ratings);
+  $('#updated').textContent = ratings.length ? `${tests.length} drikker · ${ratings.length} vurderinger` : '';
+  window.__edRatings = ratings;
+}
+let hashOpened = false;
+async function load() {
+  if (loading) return; loading = true;
+  const nb = $('#notice'), id = (window.EDConfig || {}).SHEET_ID;
+  try {
+    const rows = await EDParse.loadSheet(id, CFG.SHEET_NAME || 'Tester');
+    const likeRows = PRIV ? [] : await EDParse.loadSheet(id, 'Likes').catch(() => (readCache() || {}).likes || []);
+    try { localStorage.setItem('ed-cache', JSON.stringify({rows, likes: likeRows})); } catch {}
+    const sig = JSON.stringify([rows, likeRows]);
+    if (sig !== lastSig) { lastSig = sig; apply(rows, likeRows); render(); if (!hashOpened) { hashOpened = true; openFromHash(); } }
+    nb.classList.toggle('hidden', !!ratings.length);
+    nb.innerHTML = ratings.length ? '' : `<span><b>Ingen tester ennå.</b> Bli den første, og ta badgen «Første slurk».</span><a class="add" href="legg-inn.html">+ Legg inn første test</a>`;
+  } catch {
+    const c = readCache();
+    if (c && c.rows && !lastSig) { lastSig = JSON.stringify([c.rows, c.likes]); apply(c.rows, c.likes); render(); }
+    nb.classList.remove('hidden');
+    nb.innerHTML = ratings.length
+      ? '<span>Fikk ikke kontakt akkurat nå, så du ser testene fra sist. Prøver igjen av seg selv.</span>'
+      : '<span>Kunne ikke hente testene. Sjekk nettet, så prøver siden igjen av seg selv.</span>';
   }
-  let lastJSON = '', loadedOnce = false;
-  async function load() {
-    try {
-      const data = await fetchData();
-      const json = JSON.stringify(data.tests || []);
-      if (Array.isArray(data.testers) && data.testers.length) TESTERS = data.testers;
-      if (json !== lastJSON) {
-        lastJSON = json;
-        tests = (data.tests || []).map(normalize);
-        if (!loadedOnce) playAnim();
-        render();
-      }
-      loadedOnce = true;
-      showStatus('');
-      $('#updated').textContent = 'Oppdatert ' + new Date().toLocaleTimeString('nb-NO', {hour: '2-digit', minute: '2-digit'});
-    } catch (e) {
-      if (!loadedOnce) showStatus('Får ikke hentet testene akkurat nå. Prøv igjen om litt.');
-    }
+  loading = false;
+  if (!firstDone) {
+    firstDone = true;
+    setTimeout(() => { const B = window.EDBadges, cel = () => B.celebrateNew(ratings); if (B.welcome(false, cel)) { seenNews(); return; } if (showNews(cel)) return; setTimeout(() => { if (!document.querySelector('.ed-ov')) B.installBanner(); }, 2500); if (!B.monthReveal(ratings)) cel(); else setTimeout(cel, 8000); }, 1200);
   }
-  render();
-  load();
-  setInterval(() => { if (!document.hidden) load(); }, 60000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
-})();
+}
+// Hjemskjerm-appen på iPhone fortsetter der den var i stedet for å laste på nytt.
+// Derfor: hent nye tester når appen åpnes igjen og hvert minutt, og last siden på nytt hvis det finnes en ny versjon.
+const verOf = html => (/parse\.js\?v=([^"'&]+)/.exec(html) || [])[1] || '';
+async function checkVersion() {
+  try {
+    const mine = verOf(document.documentElement.innerHTML);
+    const live = verOf(await (await fetch('index.html?_=' + Date.now(), {cache: 'no-store'})).text());
+    if (mine && live && live !== mine && sessionStorage.getItem('ed-reloaded') !== live) { sessionStorage.setItem('ed-reloaded', live); location.reload(); }
+  } catch {}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { checkVersion(); load(); } });
+window.addEventListener('pageshow', e => { if (e.persisted) { checkVersion(); load(); } });
+window.addEventListener('online', load);
+setInterval(() => { if (document.visibilityState === 'visible') load(); }, 60000);
+{ const c = readCache(); if (c && c.rows) { lastSig = JSON.stringify([c.rows, c.likes]); apply(c.rows, c.likes); } }
+render(); load(); checkVersion();
+}
 </script>
 </body>
 </html>
